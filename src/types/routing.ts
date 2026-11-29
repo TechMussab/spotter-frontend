@@ -142,6 +142,23 @@ export interface CorridorForecast {
   points: CorridorForecastPoint[];
 }
 
+// New heatmap types matching reference implementation
+export interface HeatCell {
+  lat: number;
+  lng: number;
+  risk_level: number[];  // 49 values, one per hour (1-5)
+  wind_mph: number[];
+  rain_in_hr: number[];
+  snow_in_hr: number[];
+}
+
+export interface Heatmap {
+  start_time: string;
+  hours: number;
+  cell_size_deg: number;
+  cells: HeatCell[];
+}
+
 export interface RouteOption {
   id: string;
   label: string;
@@ -164,7 +181,7 @@ export interface AnalyzeResponse {
   recommended_route_id: string;
   recommendation_summary: string;
   has_safe_route: boolean;
-  corridor_forecast: CorridorForecast | null;
+  heatmap: Heatmap | null;
   warnings: string[];
   generated_at: string;
 }

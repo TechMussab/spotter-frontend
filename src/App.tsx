@@ -155,7 +155,7 @@ function App() {
               showHeatmap={showHeatmap}
               heatmapMetric={heatmapMetric}
               forecastHourOffset={forecastHourOffset}
-              corridorForecast={analyzeResult?.corridor_forecast || null}
+              heatmap={analyzeResult?.heatmap || null}
             />
           </div>
 
