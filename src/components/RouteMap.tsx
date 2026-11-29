@@ -13,7 +13,7 @@ import Map, {
   type ViewStateChangeEvent 
 } from 'react-map-gl/maplibre';
 import { AlertTriangle, Wind, CloudRain, Snowflake, Clock, MapPin } from 'lucide-react';
-import type { RouteOption, Checkpoint, RiskTier, HeatmapPoint } from '../types/routing';
+import type { RouteOption, Checkpoint, RiskTier, HeatmapPoint, CorridorForecast, CorridorForecastPoint } from '../types/routing';
 import { RISK_COLORS } from '../types/routing';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -26,6 +26,7 @@ interface RouteMapProps {
   showHeatmap: boolean;
   heatmapMetric: 'risk' | 'wind' | 'precipitation';
   forecastHourOffset: number;
+  corridorForecast: CorridorForecast | null;
 }
 
 interface CheckpointMarkerData {
@@ -166,12 +167,11 @@ export function RouteMap({
   onSelectRoute: _onSelectRoute,
   showHeatmap,
   heatmapMetric,
-  forecastHourOffset: _forecastHourOffset,
+  forecastHourOffset,
+  corridorForecast,
 }: RouteMapProps) {
   // Note: onSelectRoute could be used for clicking on route lines
-  // forecastHourOffset could be used for time-based filtering
   void _onSelectRoute;
-  void _forecastHourOffset;
   const mapRef = useRef<MapRef>(null);
   const [popupData, setPopupData] = useState<CheckpointMarkerData | null>(null);
   const [viewState, setViewState] = useState({
@@ -238,9 +238,47 @@ export function RouteMap({
     };
   }, [routes, selectedRouteId, selectedRoute]);
 
-  // Create heatmap GeoJSON from checkpoint data
+  // Create heatmap GeoJSON from corridor forecast data filtered by hour offset
   const heatmapGeoJson = useMemo(() => {
-    if (!showHeatmap || !selectedRoute) return null;
+    if (!showHeatmap) return null;
+
+    // If we have corridor forecast data, use it (filtered by hour offset)
+    if (corridorForecast && corridorForecast.points.length > 0) {
+      const filteredPoints = corridorForecast.points.filter(
+        (point: CorridorForecastPoint) => point.hour_offset === forecastHourOffset
+      );
+
+      const features = filteredPoints.map((point: CorridorForecastPoint) => {
+        let intensity = point.risk_level_numeric / 5; // Normalize 1-5 to 0-1
+
+        // Adjust intensity based on metric
+        if (heatmapMetric === 'wind') {
+          intensity = Math.min(point.wind_mph / 55, 1);
+        } else if (heatmapMetric === 'precipitation') {
+          intensity = Math.min((point.rain_in_per_hr + point.snow_in_per_hr * 0.5) / 1, 1);
+        }
+
+        return {
+          type: 'Feature' as const,
+          properties: {
+            intensity,
+            risk_level: point.risk_level,
+          },
+          geometry: {
+            type: 'Point' as const,
+            coordinates: [point.lon, point.lat],
+          },
+        };
+      });
+
+      return {
+        type: 'FeatureCollection' as const,
+        features,
+      };
+    }
+
+    // Fallback to checkpoint-based heatmap if no corridor forecast
+    if (!selectedRoute) return null;
 
     const points = selectedRoute.score.heatmap_points.map((point: HeatmapPoint) => {
       let intensity = point.intensity;
@@ -276,7 +314,7 @@ export function RouteMap({
       type: 'FeatureCollection' as const,
       features: points,
     };
-  }, [showHeatmap, selectedRoute, heatmapMetric]);
+  }, [showHeatmap, selectedRoute, heatmapMetric, corridorForecast, forecastHourOffset]);
 
   // Collect checkpoint markers
   const checkpointMarkers = useMemo((): CheckpointMarkerData[] => {

@@ -121,6 +121,27 @@ export interface RouteRanking {
   warnings: string[];
 }
 
+export interface CorridorForecastPoint {
+  lat: number;
+  lon: number;
+  mile_marker: number;
+  hour_offset: number;
+  forecast_time: string;
+  wind_mph: number;
+  rain_in_per_hr: number;
+  snow_in_per_hr: number;
+  temperature_f: number;
+  risk_level: RiskTier;
+  risk_level_numeric: number;
+}
+
+export interface CorridorForecast {
+  departure_time: string;
+  num_points: number;
+  num_hours: number;
+  points: CorridorForecastPoint[];
+}
+
 export interface RouteOption {
   id: string;
   label: string;
@@ -143,6 +164,7 @@ export interface AnalyzeResponse {
   recommended_route_id: string;
   recommendation_summary: string;
   has_safe_route: boolean;
+  corridor_forecast: CorridorForecast | null;
   warnings: string[];
   generated_at: string;
 }
