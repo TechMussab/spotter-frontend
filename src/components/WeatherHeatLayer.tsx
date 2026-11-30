@@ -21,7 +21,9 @@ const RISK_FILL: Record<number, string> = {
 };
 
 const MAX_CANVAS_PX = 1536;
-const BLURRED_PX_PER_CELL = 32;
+// The blur hides fine detail, so a small canvas is enough and keeps the
+// per-step PNG encode and texture upload cheap while the slider moves.
+const BLURRED_PX_PER_CELL = 10;
 const UNBLURRED_PX_PER_CELL = 4; // fallback: let the GPU's bilinear scaling smooth it
 const BLUR_FRACTION_OF_CELL = 0.4;
 const PAD_CELLS = 1.5; // room around the grid so the blur is not clipped
