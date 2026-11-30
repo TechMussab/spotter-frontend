@@ -58,8 +58,9 @@ function CheckpointPopupContent({
   const { risk, weather } = checkpoint;
   
   return (
-    <div className="p-3 min-w-[280px]">
-      <div className="flex items-center justify-between mb-2">
+    <div className="p-3 w-[280px] max-w-full">
+      {/* pr-6 keeps the header clear of the popup's close button */}
+      <div className="flex items-center justify-between mb-2 pr-6">
         <span className="font-semibold text-slate-900">Mile {checkpoint.cumulative_miles.toFixed(0)}</span>
         <span 
           className="px-2 py-0.5 text-xs font-medium rounded-full"
@@ -73,7 +74,7 @@ function CheckpointPopupContent({
         </span>
       </div>
       
-      <div className="text-xs text-slate-500 mb-3">
+      <div className="text-xs text-slate-500 mb-3 break-words">
         {routeLabel} • {checkpoint.road_segment || 'En route'}
       </div>
 
@@ -362,6 +363,7 @@ export function RouteMap({
             onClose={() => setPopupData(null)}
             closeButton={true}
             closeOnClick={false}
+            maxWidth="300px"
             className="checkpoint-popup"
           >
             <CheckpointPopupContent
