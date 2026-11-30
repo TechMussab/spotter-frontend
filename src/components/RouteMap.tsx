@@ -25,7 +25,6 @@ interface RouteMapProps {
   selectedRouteId: string | null;
   onSelectRoute: (routeId: string) => void;
   showHeatmap: boolean;
-  heatmapMetric: 'risk' | 'wind' | 'precipitation';
   forecastHourOffset: number;
   heatmap: Heatmap | null;
 }
@@ -168,12 +167,10 @@ export function RouteMap({
   selectedRouteId,
   onSelectRoute: _onSelectRoute,
   showHeatmap,
-  heatmapMetric: _heatmapMetric,
   forecastHourOffset,
   heatmap,
 }: RouteMapProps) {
   void _onSelectRoute;
-  void _heatmapMetric;
   
   const mapRef = useRef<MapRef>(null);
   const [popupData, setPopupData] = useState<CheckpointMarkerData | null>(null);

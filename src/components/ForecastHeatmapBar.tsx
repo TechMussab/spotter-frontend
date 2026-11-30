@@ -4,9 +4,6 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { 
-  Thermometer, 
-  Wind, 
-  CloudRain, 
   Play, 
   Pause, 
   Layers,
@@ -16,8 +13,6 @@ import {
 interface ForecastHeatmapBarProps {
   showHeatmap: boolean;
   onToggleHeatmap: (show: boolean) => void;
-  heatmapMetric: 'risk' | 'wind' | 'precipitation';
-  onMetricChange: (metric: 'risk' | 'wind' | 'precipitation') => void;
   forecastHourOffset: number;
   onForecastHourChange: (hour: number) => void;
   departureTime: string | null;
@@ -41,8 +36,6 @@ function formatForecastTime(departureTime: string | null, hourOffset: number): s
 export function ForecastHeatmapBar({
   showHeatmap,
   onToggleHeatmap,
-  heatmapMetric,
-  onMetricChange,
   forecastHourOffset,
   onForecastHourChange,
   departureTime,
@@ -92,16 +85,10 @@ export function ForecastHeatmapBar({
     setIsPlaying((prev) => !prev);
   }, []);
 
-  const metrics = [
-    { id: 'risk' as const, label: 'Overall Risk', icon: Thermometer },
-    { id: 'wind' as const, label: 'Wind', icon: Wind },
-    { id: 'precipitation' as const, label: 'Precipitation', icon: CloudRain },
-  ];
-
   return (
     <div className={`bg-slate-800/95 backdrop-blur-sm border-t border-slate-700 ${isDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
       <div className="px-4 py-3">
-        {/* Top Row: Toggle and Metric Selector */}
+        {/* Top Row: Heatmap toggle */}
         <div className="flex items-center justify-between mb-3">
           {/* Heatmap Toggle */}
           <label className="flex items-center gap-2 cursor-pointer">
@@ -119,25 +106,6 @@ export function ForecastHeatmapBar({
               <span className="text-sm text-slate-300">Weather Heatmap</span>
             </div>
           </label>
-
-          {/* Metric Selector */}
-          <div className="flex items-center gap-1 p-1 bg-slate-700/50 rounded-lg">
-            {metrics.map((metric) => (
-              <button
-                key={metric.id}
-                onClick={() => onMetricChange(metric.id)}
-                disabled={!showHeatmap}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-all ${
-                  heatmapMetric === metric.id && showHeatmap
-                    ? 'bg-blue-500/20 text-blue-400'
-                    : 'text-slate-400 hover:text-slate-300 hover:bg-slate-600/50'
-                } ${!showHeatmap ? 'opacity-50' : ''}`}
-              >
-                <metric.icon className="w-3.5 h-3.5" />
-                {metric.label}
-              </button>
-            ))}
-          </div>
         </div>
 
         {/* Bottom Row: Time Slider */}

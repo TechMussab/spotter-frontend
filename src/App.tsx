@@ -23,7 +23,6 @@ function App() {
   
   // Heatmap state
   const [showHeatmap, setShowHeatmap] = useState(true);
-  const [heatmapMetric, setHeatmapMetric] = useState<'risk' | 'wind' | 'precipitation'>('risk');
   const [forecastHourOffset, setForecastHourOffset] = useState(0);
 
   // Handle form submission
@@ -153,7 +152,6 @@ function App() {
               selectedRouteId={selectedRouteId}
               onSelectRoute={handleSelectRoute}
               showHeatmap={showHeatmap}
-              heatmapMetric={heatmapMetric}
               forecastHourOffset={forecastHourOffset}
               heatmap={analyzeResult?.heatmap || null}
             />
@@ -163,8 +161,6 @@ function App() {
           <ForecastHeatmapBar
             showHeatmap={showHeatmap}
             onToggleHeatmap={setShowHeatmap}
-            heatmapMetric={heatmapMetric}
-            onMetricChange={setHeatmapMetric}
             forecastHourOffset={forecastHourOffset}
             onForecastHourChange={setForecastHourOffset}
             departureTime={analyzeResult?.departure_datetime || null}
